@@ -25,11 +25,20 @@ public interface MedicineInStockRepository extends JpaRepository<MedicineInStock
     List<MedicineInStockProjection> getMedicineAmountOfUser(@Param("userId") Long userId);
 
     @Query(
-        value = "SELECT m.nev AS medicine_name, m.kiszereles AS packaging, um.id AS um_id, SUM(ums.amount) AS amount " +
-                "FROM elderhealth.medicine AS m " +
-                "LEFT JOIN elderhealth.user_medicine AS um ON m.id = um.medicine_id " +
-                "LEFT JOIN elderhealth.usermedicineinstock AS ums ON ums.um_id = um.id " +
-                "WHERE um.user_id = :userId AND amount IS NOT NULL AND ums.expiring_date > NOW() GROUP BY um_id;", 
+        value = "SELECT b.id AS batch_id, b.um_id, b.expiring_date, b.amount AS added, COALESCE(c.consumed, 0) AS consumed, " +
+                    "CASE " +
+                        "WHEN b.expiring_date <= NOW() " +
+                            "THEN 0 " +
+                        "ELSE (b.amount - COALESCE(c.consumed, 0)) " +
+                    "END AS usable_stock " +
+                "FROM usermedicineinstock b " +
+                "LEFT JOIN ( " +
+                    "SELECT batch_id, SUM(-amount) AS consumed " +
+                    "FROM usermedicineinstock " +
+                    "WHERE amount < 0 " +
+                    "GROUP BY batch_id " +
+                ") c ON c.batch_id = b.id " +
+                "WHERE b.amount > 0;", 
         nativeQuery = true
     )
     List<MedicineInStockTotalAmountProjection> getSumOfMedicine(@Param("userId") Long userId);

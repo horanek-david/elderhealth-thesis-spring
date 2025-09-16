@@ -1,9 +1,13 @@
 package com.thesis.elderhealth.models.projections;
 
+import java.time.LocalDate;
+
 public interface MedicineInStockTotalAmountProjection {
+    Long getBatchId();
     Long getUmId();
-    Integer getAmount();
-    String getMedicineName();
-    String getPackaging();
+    LocalDate getExpiringDate();
+    Integer getAdded();
+    Integer getConsumed();
+    Integer getUsableStock();
 }
 
