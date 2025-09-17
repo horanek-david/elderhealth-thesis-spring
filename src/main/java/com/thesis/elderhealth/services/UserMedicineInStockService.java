@@ -2,11 +2,13 @@ package com.thesis.elderhealth.services;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import com.thesis.elderhealth.models.User;
 import com.thesis.elderhealth.models.UserMedicineInStock;
+import com.thesis.elderhealth.models.projections.MedicineInStockExpiredOrUsed;
 import com.thesis.elderhealth.models.projections.MedicineInStockProjection;
 import com.thesis.elderhealth.models.projections.MedicineInStockTotalAmountProjection;
 import com.thesis.elderhealth.repository.*;
@@ -54,7 +56,14 @@ public class UserMedicineInStockService {
 
     public List<MedicineInStockTotalAmountProjection> getMedicineTotalAmount(String userName){
         User user = userRepository.findByUserName(userName).orElseThrow(() -> new RuntimeException("User not found"));
-        return medicineInStockRepository.getSumOfMedicine(user.getId());
+        return medicineInStockRepository.getSumOfMedicine(user.getId()).stream()
+            .filter(medicine -> medicine.getUsableStock() > 0).collect(Collectors.toList());
+    }
+
+    public List<MedicineInStockExpiredOrUsed> getExpiredAndUsedMedicine(String userName, LocalDate fromDate, LocalDate toDate){
+        User user = userRepository.findByUserName(userName).orElseThrow(() -> new RuntimeException("User not found"));
+        return medicineInStockRepository.getSumOfExpiredOrUsedMedicine(user.getId(), fromDate, toDate).stream()
+            .filter(medicine -> medicine.getUsableStock() == 0).collect(Collectors.toList());
     }
     
 

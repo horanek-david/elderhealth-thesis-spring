@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.thesis.elderhealth.models.projections.MedicineInStockExpiredOrUsed;
 import com.thesis.elderhealth.models.projections.MedicineInStockProjection;
 import com.thesis.elderhealth.models.projections.MedicineInStockTotalAmountProjection;
 import com.thesis.elderhealth.services.UserMedicineInStockService;
@@ -58,6 +59,21 @@ public class UserMedicineInStockController {
     public List<MedicineInStockTotalAmountProjection> getTotalAmountOfMedicine() {
         String userName = SecurityContextHolder.getContext().getAuthentication().getName();
         return userMedicineInStockService.getMedicineTotalAmount(userName);
+    }
+
+    @GetMapping("/expiredused")
+    public List<MedicineInStockExpiredOrUsed> getExpiredAndUsedMedicine(@RequestParam(required = false) LocalDate fromDate, @RequestParam(required = false) LocalDate toDate) {
+        String userName = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        if (fromDate == null && toDate == null) {
+            fromDate = LocalDate.now().minusYears(1);
+            toDate = LocalDate.now();
+        } else if (fromDate != null && toDate == null) {
+            toDate = fromDate.plusYears(1);
+        } else if (fromDate == null && toDate != null) {
+            fromDate = toDate.minusYears(1);
+        }
+        return userMedicineInStockService.getExpiredAndUsedMedicine(userName, fromDate, toDate);
     }
 
 
