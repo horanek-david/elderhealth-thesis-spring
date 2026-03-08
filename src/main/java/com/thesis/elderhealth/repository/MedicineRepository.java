@@ -12,6 +12,8 @@ import com.thesis.elderhealth.models.Medicine;
 public interface MedicineRepository extends JpaRepository<Medicine, Long>{
 
     Optional<Medicine> findByName(String name);
+    
+    Optional<Medicine> findByTkSzam(String tkSzam);
 
     List<Medicine> findByNameContainingIgnoreCase(String name);
 }

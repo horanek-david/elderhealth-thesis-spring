@@ -3,6 +3,7 @@ package com.thesis.elderhealth.controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.thesis.elderhealth.dto.MedicineDTO;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -47,10 +49,16 @@ public class MedicineController {
         return medicines;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping("/")
-    public List<MedicineDTO> getAllMedicine() {
-        List<MedicineDTO> medicines = medicineService.getAllMedicine();
-        return medicines;
+    public List<MedicineDTO> getAllMedicine(@RequestParam(required = false) String name) {
+        if(name == null || name.isEmpty()){
+            List<MedicineDTO> medicines = medicineService.getAllMedicine();
+            return medicines;
+        }else{
+            List<MedicineDTO> medicines = medicineService.getMedicineByName(name);
+            return medicines;
+        }
     }
     
     @DeleteMapping("/delete/{id}")

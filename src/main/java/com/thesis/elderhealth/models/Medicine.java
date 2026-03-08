@@ -29,7 +29,7 @@ public class Medicine {
     @Column(name = "csomagolas_reszletezes")
     private String packagingDetails;
 
-    @Column(name = "inn")
+    @Column(name = "inn", length = 65535)
     private String inn;
 
     @Column(name = "atckod1_atckod2")
@@ -47,7 +47,7 @@ public class Medicine {
     @Column(name = "biztonsagi_elemek", columnDefinition = "TINYINT(1)")
     private boolean safetyFeatures;
 
-    @Column(name = "tk_datum")
+    @Column(name = "tk_datum", nullable = true)
     private LocalDate tkDate;
 
     @Column(name = "veglegminta", columnDefinition = "TINYINT(1)")
@@ -66,6 +66,24 @@ public class Medicine {
     public Medicine(Long id, String tkSzam, String name, String packaging, String packagingDetails, String inn, String atcCodes, String distributor, String dispensingStatus,
                         String dispensingStatusGroup, boolean safetyFeatures, LocalDate tkDate, boolean referenceSample, boolean appearanceDefect, boolean affectedBy){
         this.id = id;
+        this.tkSzam = tkSzam;
+        this.name = name;
+        this.packaging = packaging;
+        this.packagingDetails = packagingDetails;
+        this.inn = inn;
+        this.atcCodes = atcCodes;
+        this.distributor = distributor;
+        this.dispensingStatus = dispensingStatus;
+        this.dispensingStatusGroup = dispensingStatusGroup;
+        this.safetyFeatures = safetyFeatures;
+        this.tkDate = tkDate;
+        this.referenceSample = referenceSample;
+        this.appearanceDefect = appearanceDefect;
+        this.affectedBy = affectedBy;
+    }
+
+    public Medicine(String tkSzam, String name, String packaging, String packagingDetails, String inn, String atcCodes, String distributor, String dispensingStatus,
+                        String dispensingStatusGroup, boolean safetyFeatures, LocalDate tkDate, boolean referenceSample, boolean appearanceDefect, boolean affectedBy){
         this.tkSzam = tkSzam;
         this.name = name;
         this.packaging = packaging;

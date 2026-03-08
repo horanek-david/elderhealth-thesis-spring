@@ -43,7 +43,7 @@ public interface MedicineInStockRepository extends JpaRepository<MedicineInStock
                 "WHERE b.amount > 0", 
         nativeQuery = true
     )
-    List<MedicineInStockTotalAmountProjection> getSumOfMedicine(@Param("userId") Long userId);
+    List<MedicineInStockTotalAmountProjection>  getSumOfMedicine(@Param("userId") Long userId);
 
     @Query(
         value = "SELECT b.id AS batch_id, b.um_id, b.expiring_date, b.in_stock_date, b.amount AS added, COALESCE(c.consumed, 0) AS consumed, " +

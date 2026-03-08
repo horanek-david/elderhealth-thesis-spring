@@ -4,10 +4,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.thesis.elderhealth.dto.InStockDTO;
+import com.thesis.elderhealth.models.UserMedicine;
 import com.thesis.elderhealth.models.projections.MedicineInStockExpiredOrUsed;
 import com.thesis.elderhealth.models.projections.MedicineInStockProjection;
 import com.thesis.elderhealth.models.projections.MedicineInStockTotalAmountProjection;
 import com.thesis.elderhealth.services.UserMedicineInStockService;
+import com.thesis.elderhealth.services.UserMedicineService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,13 +28,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class UserMedicineInStockController {
     
     private final UserMedicineInStockService userMedicineInStockService;
+    private final UserMedicineService userMedicineService;
     
-    public UserMedicineInStockController(UserMedicineInStockService userMedicineInStockService){
+    public UserMedicineInStockController(UserMedicineInStockService userMedicineInStockService, UserMedicineService userMedicineService){
         this.userMedicineInStockService = userMedicineInStockService;
+        this.userMedicineService = userMedicineService;
     }
 
     @PostMapping("/")
-    public ResponseEntity<Void> postAmountToMedicine(@RequestParam Long umId, @RequestParam int amount, @RequestParam(required = false) LocalDate expiringDate, @RequestParam Long batchId, @RequestParam int process) {
+    public ResponseEntity<Void> postAmountToMedicine(@RequestParam Long umId, @RequestParam int amount, @RequestParam(required = false) LocalDate expiringDate, @RequestParam(required = false) Long batchId, @RequestParam int process) {
         if(process == 0){
             Boolean error = userMedicineInStockService.addAmountToMedicine(umId, amount, expiringDate);
             if (error) {
@@ -40,7 +45,7 @@ public class UserMedicineInStockController {
                  return ResponseEntity.badRequest().build();
             }
         }else{
-            Boolean error = userMedicineInStockService.removeAmountOfMedicine(umId, amount, batchId);
+            Boolean error = userMedicineInStockService.removeAmountOfMedicine(umId, amount * -1, batchId);
             if (error) {
                  return ResponseEntity.status(HttpStatus.CREATED).build();  
             }else{
@@ -75,6 +80,15 @@ public class UserMedicineInStockController {
         }
         return userMedicineInStockService.getExpiredAndUsedMedicine(userName, fromDate, toDate);
     }
+
+    @GetMapping("/dailytaken")
+    public List<InStockDTO> getDailyTaken() {
+        String userName = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<UserMedicine> userMedicines = userMedicineService.getAllUserMedicine(userName);
+        List<Long> medicineIds = userMedicines.stream().map(UserMedicine::getId).toList();
+        return userMedicineInStockService.getTodaysMedicineOfUser(medicineIds);
+    }
+    
 
 
 }

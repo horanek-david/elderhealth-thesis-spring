@@ -117,6 +117,7 @@ public class UserController {
      */
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> postLoginUser(@RequestBody LoginDTO user) {
+        System.out.println(user.getPassword() + " " + user.getUserName());
         LoginDTO loggedInUser = userService.loginByUserName(user.getUserName(), user.getPassword());
         String token = jwtUtil.generateToken(loggedInUser.getUserName());
         Map<String, String> response = new HashMap<>();

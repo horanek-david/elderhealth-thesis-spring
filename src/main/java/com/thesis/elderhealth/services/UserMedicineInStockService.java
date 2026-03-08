@@ -6,6 +6,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.thesis.elderhealth.dto.InStockDTO;
+import com.thesis.elderhealth.dto.mapper.InStockMapper;
 import com.thesis.elderhealth.models.User;
 import com.thesis.elderhealth.models.UserMedicineInStock;
 import com.thesis.elderhealth.models.projections.MedicineInStockExpiredOrUsed;
@@ -66,5 +68,9 @@ public class UserMedicineInStockService {
             .filter(medicine -> medicine.getUsableStock() == 0).collect(Collectors.toList());
     }
     
+    public List<InStockDTO> getTodaysMedicineOfUser(List<Long> userMedicinesId){
+        List<UserMedicineInStock> todaysIntake = userMedicineInStockRepository.findAllTodaysMedicineByUmId(userMedicinesId);
+        return InStockMapper.toDto(todaysIntake);
+    }
 
 }

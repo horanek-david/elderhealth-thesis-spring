@@ -1,6 +1,8 @@
 package com.thesis.elderhealth.services;
 
+import java.sql.Date;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
 
@@ -33,11 +35,17 @@ public class UserMedicineService {
      * @param medicineId The medicine's ID.
      * @return A UserMedicine object with the Medicine and User ID inside.
      */
-    public UserMedicine addMedicineToUser(String userName, Long medicineId){
+    public UserMedicine addMedicineToUser(String userName, Long medicineId, Date fromDate, Date toDate){
         User user = userRepository.findByUserName(userName).orElseThrow(() -> new RuntimeException("User not found"));
-        UserMedicine medicine = new UserMedicine(user.getId(), medicineId);
+        UserMedicine medicine = new UserMedicine(user.getId(), medicineId, fromDate, toDate, hexGenerate());
         userMedicineRepository.save(medicine);
         return medicine;
+    }
+
+    private String hexGenerate(){
+        var rnd = ThreadLocalRandom.current();
+        int r = rnd.nextInt(256), g = rnd.nextInt(256), b = rnd.nextInt(256);
+        return String.format("#%02X%02X%02X", r, g, b);
     }
 
     /**
@@ -60,16 +68,19 @@ public class UserMedicineService {
         return medicines;
     }
 
+    public List<UserMedicine> getAllUserMedicine(String userName){
+        User user = userRepository.findByUserName(userName).orElseThrow(() -> new RuntimeException("User not found"));
+        List<UserMedicine> userMedicines = userMedicineRepository.findAllByUserId(user.getId());
+        return userMedicines;
+    }
+
     /**
-     * Removes the UserMedicine object. Gets the current User from the SecurityContextHolder by the userName and with the User ID and medicineId
-     * it deletes the object.
+     * Removes the UserMedicine object. Gets the medicineI it deletes the object.
      *
-     * @param userName The User's unique login name.
      * @param medicineId The medicine's ID.
      */
-    public void removeMedicineFromUser(String userName, Long medicineId){
-        User user = userRepository.findByUserName(userName).orElseThrow(() -> new RuntimeException("User not found"));
-        userMedicineRepository.deleteByUserIdAndMedicineId(user.getId(), medicineId);
+    public void removeMedicineFromUser(Long medicineId){
+        userMedicineRepository.deleteById(medicineId);
     }
 
 }
